@@ -10,12 +10,12 @@ phases:
     commands:
       - echo Logging in to DockerHub...
       - echo $DOCKER_PASS | docker login -u $DOCKER_USER --password-stdin
-      - IMAGE_REPO_NAME=$DOCKER_USER/devbank-frontend
+      - IMAGE_REPO_NAME=$DOCKER_USER/devbank-backend
       - IMAGE_TAG=$(echo $CODEBUILD_RESOLVED_SOURCE_VERSION | cut -c 1-7)
   build:
     commands:
-      - echo Building the Frontend Docker image...
-      - docker build --no-cache -t $IMAGE_REPO_NAME:latest .
+      - echo Building the Backend Docker image...
+      - docker build -t $IMAGE_REPO_NAME:latest .
       - docker tag $IMAGE_REPO_NAME:latest $IMAGE_REPO_NAME:$IMAGE_TAG
   post_build:
     commands:
@@ -23,7 +23,7 @@ phases:
       - docker push $IMAGE_REPO_NAME:latest
       - docker push $IMAGE_REPO_NAME:$IMAGE_TAG
       - echo Writing image definitions file...
-      - printf '[{"name":"devbank-frontend-container","imageUri":"%s"}]' $IMAGE_REPO_NAME:$IMAGE_TAG > imagedefinitions.json
+      - printf '[{"name":"devbank-backend-container","imageUri":"%s"}]' $IMAGE_REPO_NAME:$IMAGE_TAG > imagedefinitions.json
 
 artifacts:
   files:
